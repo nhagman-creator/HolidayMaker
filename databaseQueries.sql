@@ -63,7 +63,7 @@ SET @start_date    = '2026-12-10';
 SET @end_date      = '2026-12-17';
 SET @max_occupants = 2;
 
-SELECT r.hotel, r.municipality, r.room, r.capacity, r.price
+SELECT r.hotel, r.municipality, r.room_id, r.room, r.capacity, r.price
 FROM view_all_rooms AS r
 WHERE r.municipality = @municipality
 AND r.capacity    >= @max_occupants
@@ -108,7 +108,7 @@ INNER JOIN rooms        AS r ON r.id = b.room_id
 INNER JOIN hotels       AS h ON h.id = r.hotel_id;
 
 -- B. Show all bookings for one customer
-SET @id = 2;
+SET @id = 11;
 SELECT
     cb.Booking_number,
     cb.Hotel,
@@ -122,8 +122,8 @@ WHERE Customer_id = @id;
 
 -- B. Create booking
 SET @customer_id    = 11;
-SET @occupants      = 1;
-SET @room_id        = 51;
+SET @occupants      = 2;
+SET @room_id        = 54;
 SET @start_date     = '2026-12-10';
 SET @end_date       = '2026-12-17';
 SET @status_id      = 1;
@@ -141,7 +141,21 @@ FROM
 WHERE r.id = @room_id;
 
 -- 4 Change number of guests in a booking
-update
+SET @booking_number = 26;
+SET @new_occupants = 3;
+
+UPDATE bookings
+SET
+    number_of_occupants = @new_occupants
+WHERE
+    booking_number = @booking_number;
 
 -- 5 Cancel booking
-update 
+SET @booking_number = 26;
+SET @new_status = 4;
+
+UPDATE bookings
+SET
+    status_id = @new_status
+WHERE
+    booking_number = @booking_number;
