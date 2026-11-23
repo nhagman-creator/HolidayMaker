@@ -101,8 +101,7 @@ SELECT
     b.status_id             AS Status,
     b.number_of_occupants   AS Persons,
     r.price                 AS Price_per_night,
-    DATEDIFF(b.end_date, b.start_date) * r.price   AS Total,
-    b.currency              AS Currency
+    DATEDIFF(b.end_date, b.start_date) * r.price   AS Total
 FROM bookings AS b
 INNER JOIN customers    AS c ON c.id = customer_id
 INNER JOIN rooms        AS r ON r.id = b.room_id
@@ -117,16 +116,32 @@ SELECT
     cb.Check_in,
     cb.Check_out,
     cb.Persons,
-    cb.Currency,
     cb.Total
 FROM view_customer_bookings AS cb
 WHERE Customer_id = @id;
 
--- 4 Show all bookings for one customer
-same as show all customers
+-- B. Create booking
+SET @customer_id    = 11;
+SET @occupants      = 1;
+SET @room_id        = 51;
+SET @start_date     = '2026-12-10';
+SET @end_date       = '2026-12-17';
+SET @status_id      = 1;
+INSERT INTO bookings (customer_id, number_of_occupants, room_id, start_date, end_date, status_id, total_price)
+SELECT
+    @customer_id,
+    @occupants,
+    @room_id,
+    @start_date,
+    @end_date,
+    @status_id,
+    DATEDIFF(@end_date, @start_date) * r.price
+FROM
+    rooms AS r
+WHERE r.id = @room_id;
 
--- 5 Change number of guests in a booking
+-- 4 Change number of guests in a booking
 update
 
--- 6 Cancel booking
+-- 5 Cancel booking
 update 

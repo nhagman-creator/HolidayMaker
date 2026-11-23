@@ -7,7 +7,7 @@
 
 -- The mock-data consists of:
 -- 1) 10 Hotels at 2 locations (Malmö/Sweden and Lund/Sweden)
--- 2) 40 rooms with at least 4 different capacities (max number of persons that can be accommodated), i.e. 1-4 persons
+-- 2) 80 rooms with at least 4 different capacities (max number of persons that can be accommodated), i.e. 1-4 persons
 -- 3) 10 fictive customers
 -- 4) 25 random bookings with durations and locations
 
@@ -57,7 +57,7 @@ CREATE TABLE rooms (
     id SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     hotel_id INT UNSIGNED NOT NULL,
     room_number VARCHAR(10) NOT NULL,
-    max_occupants TINYINT NOT NULL,
+    max_occupants TINYINT UNSIGNED NOT NULL,
     price DECIMAL(10,2) NOT NULL,
     CONSTRAINT uq_rooms_hotel_room UNIQUE (hotel_id, room_number),
     CONSTRAINT chk_rooms_occupants CHECK (max_occupants > 0),
@@ -73,7 +73,6 @@ CREATE TABLE bookings (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     status_id SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-    currency ENUM('SEK', 'EUR', 'USD') NOT NULL DEFAULT 'SEK',
     total_price DECIMAL(10,2) NOT NULL,
     CONSTRAINT fk_bookings_customer_id FOREIGN KEY (customer_id) REFERENCES customers (id),
     CONSTRAINT fk_bookings_room_id FOREIGN KEY (room_id) REFERENCES rooms (id),
@@ -131,7 +130,7 @@ INSERT INTO hotels (id, name, street, postal, municipality, dist_to_beach_m, dis
   (6, 'Scandic Star Lund', 'Glimmervägen 5', '224 78', 'Lund', 13500, 3200, 3.9),
   (7, 'Elite Hotel Ideon', 'Scheelevägen 27', '223 63', 'Lund', 14000, 2400, 4.1),
   (8, 'Hotel Lundia', 'Knut den Stores Torg 2', '222 21', 'Lund', 12500, 200, 4.0),
-  (9, 'Grand Hotel Lund', 'Bantorget 1', '222 29', 'Lund', 12400, 300, 4.3),
+  (9, 'Grand Hotel Lund', 'Bantorget 1', '222 29', 'Lund', 12400, 300, NULL),
   (10, 'Best Western Plus Hotel Planetstaden', 'Dalbyvägen 38', '224 65', 'Lund', 13800, 1500, 4.1);
 
 -- Rooms: Rooms: 80 in total, 2-14 per hotel, for 1-4 occupants
@@ -218,34 +217,33 @@ INSERT INTO rooms (id, hotel_id, price, max_occupants, room_number) VALUES
   (80, 10, 2150.00, 4, '005');
 
 -- Bookings: 25 bookings in December 2026, various durations
--- total_price = room price (SEK) x nights, converted to the booking currency
--- with fixed mock rates: 1 EUR = 11 SEK, 1 USD = 10 SEK.
-INSERT INTO bookings (booking_number, customer_id, room_id, start_date, end_date, total_price, status_id, number_of_occupants, currency) VALUES
-  (1, 4, 66, '2026-12-01', '2026-12-08', 9450.00, 1, 1, 'SEK'),
-  (2, 1, 71, '2026-12-01', '2026-12-08', 7700.00, 2, 1, 'SEK'),
-  (3, 7, 78, '2026-12-01', '2026-12-03', 310.00, 2, 2, 'USD'),
-  (4, 9, 75, '2026-12-03', '2026-12-13', 21000.00, 4, 3, 'SEK'),
-  (5, 9, 9, '2026-12-04', '2026-12-07', 5850.00, 1, 3, 'SEK'),
-  (6, 4, 42, '2026-12-04', '2026-12-08', 640.00, 2, 1, 'USD'),
-  (7, 5, 38, '2026-12-05', '2026-12-11', 13200.00, 2, 1, 'SEK'),
-  (8, 3, 5, '2026-12-06', '2026-12-14', 10800.00, 2, 2, 'SEK'),
-  (9, 8, 36, '2026-12-06', '2026-12-09', 5700.00, 2, 3, 'SEK'),
-  (10, 9, 23, '2026-12-07', '2026-12-17', 18000.00, 2, 3, 'SEK'),
-  (11, 8, 80, '2026-12-09', '2026-12-18', 19350.00, 2, 1, 'SEK'),
-  (12, 8, 71, '2026-12-10', '2026-12-20', 11000.00, 2, 1, 'SEK'),
-  (13, 8, 67, '2026-12-11', '2026-12-21', 1500.00, 2, 2, 'EUR'),
-  (14, 5, 45, '2026-12-14', '2026-12-23', 14400.00, 2, 1, 'SEK'),
-  (15, 7, 16, '2026-12-15', '2026-12-23', 8800.00, 1, 1, 'SEK'),
-  (16, 3, 58, '2026-12-15', '2026-12-20', 659.09, 4, 2, 'EUR'),
-  (17, 9, 76, '2026-12-16', '2026-12-25', 10350.00, 2, 1, 'SEK'),
-  (18, 5, 74, '2026-12-17', '2026-12-27', 1363.64, 1, 2, 'EUR'),
-  (19, 6, 50, '2026-12-18', '2026-12-24', 872.73, 1, 1, 'EUR'),
-  (20, 2, 75, '2026-12-18', '2026-12-25', 14700.00, 4, 2, 'SEK'),
-  (21, 10, 70, '2026-12-21', '2026-12-27', 1170.00, 4, 3, 'USD'),
-  (22, 2, 71, '2026-12-21', '2026-12-25', 4400.00, 1, 1, 'SEK'),
-  (23, 7, 13, '2026-12-23', '2026-12-31', 15600.00, 2, 2, 'SEK'),
-  (24, 9, 77, '2026-12-23', '2026-12-31', 12400.00, 1, 1, 'SEK'),
-  (25, 8, 75, '2026-12-25', '2026-12-31', 1145.45, 2, 4, 'EUR');
+-- All prices are in SEK; total_price = room price x number of nights
+INSERT INTO bookings (booking_number, customer_id, room_id, start_date, end_date, total_price, status_id, number_of_occupants) VALUES
+  (1, 4, 66, '2026-12-01', '2026-12-08', 9450.00, 1, 1),
+  (2, 1, 71, '2026-12-01', '2026-12-08', 7700.00, 2, 1),
+  (3, 7, 78, '2026-12-01', '2026-12-03', 3100.00, 2, 2),
+  (4, 9, 75, '2026-12-03', '2026-12-13', 21000.00, 4, 3),
+  (5, 9, 9, '2026-12-04', '2026-12-07', 5850.00, 1, 3),
+  (6, 4, 42, '2026-12-04', '2026-12-08', 6400.00, 2, 1),
+  (7, 5, 38, '2026-12-05', '2026-12-11', 13200.00, 2, 1),
+  (8, 3, 5, '2026-12-06', '2026-12-14', 10800.00, 2, 2),
+  (9, 8, 36, '2026-12-06', '2026-12-09', 5700.00, 2, 3),
+  (10, 9, 23, '2026-12-07', '2026-12-17', 18000.00, 2, 3),
+  (11, 8, 80, '2026-12-09', '2026-12-18', 19350.00, 2, 1),
+  (12, 8, 71, '2026-12-10', '2026-12-20', 11000.00, 2, 1),
+  (13, 8, 67, '2026-12-11', '2026-12-21', 16500.00, 2, 2),
+  (14, 5, 45, '2026-12-14', '2026-12-23', 14400.00, 2, 1),
+  (15, 7, 16, '2026-12-15', '2026-12-23', 8800.00, 1, 1),
+  (16, 3, 58, '2026-12-15', '2026-12-20', 7250.00, 4, 2),
+  (17, 9, 76, '2026-12-16', '2026-12-25', 10350.00, 2, 1),
+  (18, 5, 74, '2026-12-17', '2026-12-27', 15000.00, 1, 2),
+  (19, 6, 50, '2026-12-18', '2026-12-24', 9600.00, 1, 1),
+  (20, 2, 75, '2026-12-18', '2026-12-25', 14700.00, 4, 2),
+  (21, 10, 70, '2026-12-21', '2026-12-27', 11700.00, 4, 3),
+  (22, 2, 71, '2026-12-21', '2026-12-25', 4400.00, 1, 1),
+  (23, 7, 13, '2026-12-23', '2026-12-31', 15600.00, 2, 2),
+  (24, 9, 77, '2026-12-23', '2026-12-31', 12400.00, 1, 1),
+  (25, 8, 75, '2026-12-25', '2026-12-31', 12600.00, 2, 4);
 
 -- Which hotel has which amenity (1 = Pool, 2 = Restaurant; hotel 4 has neither)
 INSERT INTO hotels_x_amenities (hotel_id, amenity_id) VALUES
