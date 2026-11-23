@@ -2,7 +2,9 @@ using MySqlConnector;
 
 public class BookingRepository(MySqlConnection connection)
 {
-    // READ: flera rader → en lista med objekt.
+    // 1) CUSTOMERS:
+
+    // A. READ and RETURN all Customers (several rows = a list with objects)
     public async Task<List<Customer>> GetCustomersAsync()
     {
         await using var command = new MySqlCommand(
@@ -14,7 +16,7 @@ public class BookingRepository(MySqlConnection connection)
         while (await reader.ReadAsync())
         {
             customers.Add(new Customer(
-                 reader.GetInt32("id"),
+                reader.GetInt32("id"),
                 reader.GetString("name"),
                 reader.GetString("address"),
                 reader.GetString("email"),
@@ -23,7 +25,7 @@ public class BookingRepository(MySqlConnection connection)
         return customers;
     }
 
-    // READ: en rad → ett objekt, eller null när id saknas.
+    // B. READ and RETURN one Customer (one row = one object, or null when ID is missing)
     public async Task<Customer?> GetCustomerAsync(int id)
     {
         await using var command = new MySqlCommand(
@@ -45,7 +47,8 @@ public class BookingRepository(MySqlConnection connection)
         return null;
 
     }
-    //Create a new customer
+
+    // C. CREATE a new customer, and RETURN the new customer ID
     public async Task<int> CreateCustomerAsync(string name, string address, string email, string phone)
     {
         await using var command = new MySqlCommand(

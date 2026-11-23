@@ -72,7 +72,7 @@ CREATE TABLE bookings (
     room_id SMALLINT UNSIGNED NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    status_id SMALLINT UNSIGNED NOT NULL,
+    status_id SMALLINT UNSIGNED NOT NULL DEFAULT 1,
     currency ENUM('SEK', 'EUR', 'USD') NOT NULL DEFAULT 'SEK',
     total_price DECIMAL(10,2) NOT NULL,
     CONSTRAINT fk_bookings_customer_id FOREIGN KEY (customer_id) REFERENCES customers (id),
