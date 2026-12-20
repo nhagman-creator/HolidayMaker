@@ -90,7 +90,7 @@ CREATE TABLE bookings (
     CONSTRAINT chk_bookings_dates CHECK (start_date < end_date), -- start date has to be less than end date
     CONSTRAINT chk_valid_period CHECK (
         start_date >= '2026-12-01'
-        AND end_date <= '2026-12-31'
+        AND end_date <= '2027-01-01'
     ) -- valid booking period Dec-2026
 );
 
