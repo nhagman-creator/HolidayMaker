@@ -1,1 +1,1 @@
-public record Booking(ulong booking_number, string hotel_name, string room_number, DateOnly start_date, DateOnly end_date, sbyte occupants, Enum currency, decimal total_price);
+public record Booking(ulong booking_number, string hotel_name, ushort room_id, DateOnly start_date, DateOnly end_date, sbyte occupants, decimal total_price);
