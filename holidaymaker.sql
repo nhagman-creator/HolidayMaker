@@ -24,7 +24,6 @@ bookings,
 rooms,
 hotels,
 amenities,
-booking_statuses,
 customers;
 
 CREATE TABLE customers (
@@ -33,13 +32,6 @@ CREATE TABLE customers (
     address VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(20) NOT NULL
-);
-
-CREATE TABLE booking_statuses (
-    id SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    status VARCHAR(30) NOT NULL,
-    comment VARCHAR(255),
-    CONSTRAINT uq_booking_statuses_status UNIQUE (status)
 );
 
 CREATE TABLE amenities (
@@ -80,11 +72,9 @@ CREATE TABLE bookings (
     room_id SMALLINT UNSIGNED NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    status_id SMALLINT UNSIGNED NOT NULL DEFAULT 1,
     total_price DECIMAL(10, 2) NOT NULL,
     CONSTRAINT fk_bookings_customer_id FOREIGN KEY (customer_id) REFERENCES customers (id),
     CONSTRAINT fk_bookings_room_id FOREIGN KEY (room_id) REFERENCES rooms (id),
-    CONSTRAINT fk_bookings_status_id FOREIGN KEY (status_id) REFERENCES booking_statuses (id),
     CONSTRAINT chk_bookings_occupants CHECK (number_of_occupants > 0),
     CONSTRAINT chk_bookings_total_price CHECK (total_price >= 0),
     CONSTRAINT chk_bookings_dates CHECK (start_date < end_date), -- start date has to be less than end date
@@ -184,30 +174,6 @@ VALUES (
         'Vasagatan 19, 702 10 Örebro, Sweden',
         'maria.eriksson@example.se',
         '+46 70-174 06 15'
-    );
-
--- Booking statuses: pending, confirmed, checked_out, cancelled
-INSERT INTO
-    booking_statuses (id, status, comment)
-VALUES (
-        1,
-        'pending',
-        'Booked, awaiting payment'
-    ),
-    (
-        2,
-        'confirmed',
-        'Paid and reserved'
-    ),
-    (
-        3,
-        'checked_out',
-        'Stay finished, guest has left'
-    ),
-    (
-        4,
-        'cancelled',
-        'Cancelled by guest or hotel'
     );
 
 -- Amenities: only Pool and Restaurant
@@ -429,7 +395,6 @@ INSERT INTO
         start_date,
         end_date,
         total_price,
-        status_id,
         number_of_occupants
     )
 VALUES (
@@ -439,7 +404,6 @@ VALUES (
         '2026-12-01',
         '2026-12-08',
         9450.00,
-        1,
         1
     ),
     (
@@ -449,7 +413,6 @@ VALUES (
         '2026-12-01',
         '2026-12-08',
         7700.00,
-        2,
         1
     ),
     (
@@ -459,7 +422,6 @@ VALUES (
         '2026-12-01',
         '2026-12-03',
         3100.00,
-        2,
         2
     ),
     (
@@ -469,7 +431,6 @@ VALUES (
         '2026-12-03',
         '2026-12-13',
         21000.00,
-        4,
         3
     ),
     (
@@ -479,7 +440,6 @@ VALUES (
         '2026-12-04',
         '2026-12-07',
         5850.00,
-        1,
         3
     ),
     (
@@ -489,7 +449,6 @@ VALUES (
         '2026-12-04',
         '2026-12-08',
         6400.00,
-        2,
         1
     ),
     (
@@ -499,7 +458,6 @@ VALUES (
         '2026-12-05',
         '2026-12-11',
         13200.00,
-        2,
         1
     ),
     (
@@ -509,7 +467,6 @@ VALUES (
         '2026-12-06',
         '2026-12-14',
         10800.00,
-        2,
         2
     ),
     (
@@ -519,7 +476,6 @@ VALUES (
         '2026-12-06',
         '2026-12-09',
         5700.00,
-        2,
         3
     ),
     (
@@ -529,7 +485,6 @@ VALUES (
         '2026-12-07',
         '2026-12-17',
         18000.00,
-        2,
         3
     ),
     (
@@ -539,7 +494,6 @@ VALUES (
         '2026-12-09',
         '2026-12-18',
         19350.00,
-        2,
         1
     ),
     (
@@ -549,7 +503,6 @@ VALUES (
         '2026-12-10',
         '2026-12-20',
         11000.00,
-        2,
         1
     ),
     (
@@ -559,7 +512,6 @@ VALUES (
         '2026-12-11',
         '2026-12-21',
         16500.00,
-        2,
         2
     ),
     (
@@ -569,7 +521,6 @@ VALUES (
         '2026-12-14',
         '2026-12-23',
         14400.00,
-        2,
         1
     ),
     (
@@ -579,7 +530,6 @@ VALUES (
         '2026-12-15',
         '2026-12-23',
         8800.00,
-        1,
         1
     ),
     (
@@ -589,7 +539,6 @@ VALUES (
         '2026-12-15',
         '2026-12-20',
         7250.00,
-        4,
         2
     ),
     (
@@ -599,7 +548,6 @@ VALUES (
         '2026-12-16',
         '2026-12-25',
         10350.00,
-        2,
         1
     ),
     (
@@ -609,7 +557,6 @@ VALUES (
         '2026-12-17',
         '2026-12-27',
         15000.00,
-        1,
         2
     ),
     (
@@ -619,7 +566,6 @@ VALUES (
         '2026-12-18',
         '2026-12-24',
         9600.00,
-        1,
         1
     ),
     (
@@ -629,7 +575,6 @@ VALUES (
         '2026-12-18',
         '2026-12-25',
         14700.00,
-        4,
         2
     ),
     (
@@ -639,7 +584,6 @@ VALUES (
         '2026-12-21',
         '2026-12-27',
         11700.00,
-        4,
         3
     ),
     (
@@ -649,7 +593,6 @@ VALUES (
         '2026-12-21',
         '2026-12-25',
         4400.00,
-        1,
         1
     ),
     (
@@ -659,7 +602,6 @@ VALUES (
         '2026-12-23',
         '2026-12-31',
         15600.00,
-        2,
         2
     ),
     (
@@ -669,7 +611,6 @@ VALUES (
         '2026-12-23',
         '2026-12-31',
         12400.00,
-        1,
         1
     ),
     (
@@ -679,7 +620,6 @@ VALUES (
         '2026-12-25',
         '2026-12-31',
         12600.00,
-        2,
         4
     );
 

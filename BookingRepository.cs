@@ -93,7 +93,7 @@ public class BookingRepository(MySqlConnection connection)
 
     // C. UPDATE number of occupants in a booking
 
-    // D. UPDATE booking_status (Cancel booking)
+    // D. DELETE booking (Cancel booking)
 
 
 }
