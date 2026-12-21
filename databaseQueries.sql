@@ -97,7 +97,7 @@ same logic for other filters
 same logic for group by..
 
 -- 3) BOOKING:
--- A. Join bookings, hotels, rooms and booking_statuses
+-- A. Join bookings, customers, rooms and hotels
 CREATE OR REPLACE VIEW view_customer_bookings AS
 SELECT
     b.booking_number AS Booking_number,
@@ -142,19 +142,21 @@ INSERT INTO
         number_of_occupants,
         room_id,
         start_date,
-        end_date,
-        total_price
+        end_date
     )
-SELECT
-    @customer_id,
-    @occupants,
-    @room_id,
-    @start_date,
-    @end_date,
-    DATEDIFF(@end_date, @start_date) * r.price
-FROM rooms AS r
+VALUES (
+        @customer_id,
+        @occupants,
+        @room_id,
+        @start_date,
+        @end_date
+    );
+
+-- C. Confirmation: booking number and total price of the new booking
+SELECT Booking_number, Total
+FROM view_customer_bookings
 WHERE
-    r.id = @room_id;
+    Booking_number = LAST_INSERT_ID();
 
 -- 4 Change number of guests in a booking
 SET @booking_number = 26;
@@ -167,7 +169,7 @@ SET
 WHERE
     booking_number = @booking_number;
 
--- 5 Cancel booking
+-- 5 Cancel booking (removes the booking, the room becomes available again)
 SET @booking_number = 26;
 
 DELETE FROM bookings WHERE booking_number = @booking_number;

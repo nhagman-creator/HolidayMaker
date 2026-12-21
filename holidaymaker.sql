@@ -72,11 +72,9 @@ CREATE TABLE bookings (
     room_id SMALLINT UNSIGNED NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    total_price DECIMAL(10, 2) NOT NULL,
     CONSTRAINT fk_bookings_customer_id FOREIGN KEY (customer_id) REFERENCES customers (id),
     CONSTRAINT fk_bookings_room_id FOREIGN KEY (room_id) REFERENCES rooms (id),
     CONSTRAINT chk_bookings_occupants CHECK (number_of_occupants > 0),
-    CONSTRAINT chk_bookings_total_price CHECK (total_price >= 0),
     CONSTRAINT chk_bookings_dates CHECK (start_date < end_date), -- start date has to be less than end date
     CONSTRAINT chk_valid_period CHECK (
         start_date >= '2026-12-01'
@@ -386,7 +384,8 @@ VALUES (1, 1, 950.00, 1, '001'),
     (80, 10, 2150.00, 4, '005');
 
 -- Bookings: 25 bookings in December 2026, various durations
--- All prices are in SEK; total_price = room price x number of nights
+-- All prices are in SEK;
+-- total price is not stored; it is calculated as nights x rooms.price
 INSERT INTO
     bookings (
         booking_number,
@@ -394,7 +393,6 @@ INSERT INTO
         room_id,
         start_date,
         end_date,
-        total_price,
         number_of_occupants
     )
 VALUES (
@@ -403,7 +401,6 @@ VALUES (
         66,
         '2026-12-01',
         '2026-12-08',
-        9450.00,
         1
     ),
     (
@@ -412,7 +409,6 @@ VALUES (
         71,
         '2026-12-01',
         '2026-12-08',
-        7700.00,
         1
     ),
     (
@@ -421,7 +417,6 @@ VALUES (
         78,
         '2026-12-01',
         '2026-12-03',
-        3100.00,
         2
     ),
     (
@@ -430,7 +425,6 @@ VALUES (
         75,
         '2026-12-03',
         '2026-12-13',
-        21000.00,
         3
     ),
     (
@@ -439,7 +433,6 @@ VALUES (
         9,
         '2026-12-04',
         '2026-12-07',
-        5850.00,
         3
     ),
     (
@@ -448,7 +441,6 @@ VALUES (
         42,
         '2026-12-04',
         '2026-12-08',
-        6400.00,
         1
     ),
     (
@@ -457,7 +449,6 @@ VALUES (
         38,
         '2026-12-05',
         '2026-12-11',
-        13200.00,
         1
     ),
     (
@@ -466,7 +457,6 @@ VALUES (
         5,
         '2026-12-06',
         '2026-12-14',
-        10800.00,
         2
     ),
     (
@@ -475,7 +465,6 @@ VALUES (
         36,
         '2026-12-06',
         '2026-12-09',
-        5700.00,
         3
     ),
     (
@@ -484,7 +473,6 @@ VALUES (
         23,
         '2026-12-07',
         '2026-12-17',
-        18000.00,
         3
     ),
     (
@@ -493,7 +481,6 @@ VALUES (
         80,
         '2026-12-09',
         '2026-12-18',
-        19350.00,
         1
     ),
     (
@@ -502,7 +489,6 @@ VALUES (
         71,
         '2026-12-10',
         '2026-12-20',
-        11000.00,
         1
     ),
     (
@@ -511,7 +497,6 @@ VALUES (
         67,
         '2026-12-11',
         '2026-12-21',
-        16500.00,
         2
     ),
     (
@@ -520,7 +505,6 @@ VALUES (
         45,
         '2026-12-14',
         '2026-12-23',
-        14400.00,
         1
     ),
     (
@@ -529,7 +513,6 @@ VALUES (
         16,
         '2026-12-15',
         '2026-12-23',
-        8800.00,
         1
     ),
     (
@@ -538,7 +521,6 @@ VALUES (
         58,
         '2026-12-15',
         '2026-12-20',
-        7250.00,
         2
     ),
     (
@@ -547,7 +529,6 @@ VALUES (
         76,
         '2026-12-16',
         '2026-12-25',
-        10350.00,
         1
     ),
     (
@@ -556,7 +537,6 @@ VALUES (
         74,
         '2026-12-17',
         '2026-12-27',
-        15000.00,
         2
     ),
     (
@@ -565,7 +545,6 @@ VALUES (
         50,
         '2026-12-18',
         '2026-12-24',
-        9600.00,
         1
     ),
     (
@@ -574,7 +553,6 @@ VALUES (
         75,
         '2026-12-18',
         '2026-12-25',
-        14700.00,
         2
     ),
     (
@@ -583,7 +561,6 @@ VALUES (
         70,
         '2026-12-21',
         '2026-12-27',
-        11700.00,
         3
     ),
     (
@@ -592,7 +569,6 @@ VALUES (
         71,
         '2026-12-21',
         '2026-12-25',
-        4400.00,
         1
     ),
     (
@@ -601,7 +577,6 @@ VALUES (
         13,
         '2026-12-23',
         '2026-12-31',
-        15600.00,
         2
     ),
     (
@@ -610,7 +585,6 @@ VALUES (
         77,
         '2026-12-23',
         '2026-12-31',
-        12400.00,
         1
     ),
     (
@@ -619,7 +593,6 @@ VALUES (
         75,
         '2026-12-25',
         '2026-12-31',
-        12600.00,
         4
     );
 

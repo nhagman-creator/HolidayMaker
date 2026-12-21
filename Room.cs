@@ -1,1 +1,1 @@
-public record Room(string hotel_name, string municipality, ushort room_id, string room_number, byte capacity, decimal total_price);
+public record Room(string hotel_name, string municipality, ushort room_id, string room_number, byte capacity, decimal total);
