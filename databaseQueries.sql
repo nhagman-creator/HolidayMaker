@@ -1,5 +1,5 @@
 -- 1) CUSTOMERS:
--- A. READ all Customers 
+-- A. READ all Customers
 -- (flow 1A)
 SELECT id, name, address, email, phone FROM customers ORDER BY id;
 
@@ -9,7 +9,7 @@ SET @id = 10;
 
 SELECT id, name, address, email, phone FROM customers WHERE id = @id;
 
--- C. CREATE a new customer 
+-- C. CREATE a new customer
 -- workflow: Set parameter values and insert (parameterized insertion) into query
 -- (flow 1B)
 SET @name = 'Emma Lindqvist';
@@ -68,8 +68,11 @@ GROUP BY
 
 -- C. Parameterized queries to avoid sql-injection, to search for municipality, check-in and check-out date, and number of guests
 SET @municipality = 'Malmö';
+
 SET @start_date = '2026-12-10';
+
 SET @end_date = '2026-12-17';
+
 SET @max_occupants = 2;
 
 SELECT r.hotel, r.municipality, r.room_id, r.room, r.capacity, r.price
@@ -88,7 +91,7 @@ WHERE
 ORDER BY r.price;
 
 -- D Add filter to query (I) pool (II) Restaurant (III) max dist beach (IV) max dist city-center
--- (Flow 2) TO BE DONE 
+-- (Flow 2) TO BE DONE
 use the same view -
     For filters (i.e. pool exist)
     add "set @paramter" in WHERE @parameter = true && pool = pool
@@ -116,8 +119,8 @@ FROM
     INNER JOIN rooms AS r ON r.id = b.room_id
     INNER JOIN hotels AS h ON h.id = r.hotel_id;
 
--- B. Show all bookings for one customer
--- (flow 4)
+-- B. Show all bookings for one specific customer
+-- (flow 4A)
 SET @id = 11;
 
 SELECT cb.Booking_number, cb.Hotel, cb.Room, cb.Check_in, cb.Check_out, cb.Persons, cb.Total
@@ -125,43 +128,54 @@ FROM view_customer_bookings AS cb
 WHERE
     Customer_id = @id;
 
--- C. Create booking
+-- C. Total sum of all bookings made by one specific customer
+-- (flow 4B)
+SELECT SUM(Total) AS Total_all_bookings
+FROM view_customer_bookings
+WHERE
+    @id = Customer_id;
+
+-- D. Create booking
 -- (flow 3A)
 SET @customer_id = 11;
+
 SET @occupants = 2;
+
 SET @room_id = 54;
+
 SET @start_date = '2026-12-10';
+
 SET @end_date = '2026-12-17';
 
 INSERT INTO
     bookings (
-    customer_id,
-    number_of_occupants,
-    room_id,
-    start_date,
-    end_date
+        customer_id,
+        number_of_occupants,
+        room_id,
+        start_date,
+        end_date
     )
-SELECT 
-    @customer_id, 
+SELECT
+    @customer_id,
     @occupants,
     r.id,
     @start_date,
     @end_date
-FROM 
-    rooms AS r
-WHERE 
+FROM rooms AS r
+WHERE
     @room_id = r.id
-    AND  @occupants <= r.max_occupants      -- condition 1: group fits in room
-    AND NOT EXISTS (                        -- condition 2: no overlapping bookings for this room
+    AND @occupants <= r.max_occupants -- condition 1: group fits in room
+    AND NOT EXISTS ( -- condition 2: no overlapping bookings for this room
         SELECT 1
-        FROM 
-            bookings AS b
-        WHERE 
-            @room_id        = b.room_id
-            AND @end_date   > b.start_date
+        FROM bookings AS b
+        WHERE
+            @room_id = b.room_id
+            AND @end_date > b.start_date
             AND @start_date < b.end_date
     );
-    SELECT ROW_COUNT() AS booked;           -- only for testing, not needed in C# as ExecuteNonQueryAsync() does the same
+
+SELECT ROW_COUNT() AS booked;
+-- only for testing, not needed in C# as ExecuteNonQueryAsync() does the same
 
 -- D. Confirmation: booking number and total price of the new booking
 -- (flow 3B)
@@ -170,7 +184,7 @@ FROM view_customer_bookings
 WHERE
     Booking_number = LAST_INSERT_ID();
 
--- 4 Change number of guests in a booking
+-- 5 Change number of guests in a booking
 SET @booking_number = 26;
 
 SET @new_occupants = 3;
