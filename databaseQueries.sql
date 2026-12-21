@@ -1,5 +1,6 @@
 -- 1) CUSTOMERS:
--- A. READ all Customers
+-- A. READ all Customers 
+-- (flow 1A)
 SELECT id, name, address, email, phone FROM customers ORDER BY id;
 
 -- B. READ one Customer
@@ -8,8 +9,9 @@ SET @id = 10;
 
 SELECT id, name, address, email, phone FROM customers WHERE id = @id;
 
--- C. CREATE a new customer
+-- C. CREATE a new customer 
 -- workflow: Set parameter values and insert (parameterized insertion) into query
+-- (flow 1B)
 SET @name = 'Emma Lindqvist';
 
 SET @address = 'Södergatan 8, 211 34 Malmö, Sweden';
@@ -28,7 +30,7 @@ VALUES (
     );
 
 -- 2) ROOMS:
--- A. Join hotels, rooms and amenities
+-- A. View-preparation: join hotels, rooms and amenities
 SELECT *
 FROM
     rooms AS r
@@ -38,7 +40,7 @@ FROM
 
 -- B. Create VIEW all with proper column names (Should be limited for for larger databases or if data need to be restricted)
 -- i.e. apart from login credentials, a view could be created for each user groups with restricted access as an extra security measure
--- for this school assignment (beginners course in databases) no extra security measures regarding login, or limited data-access has been implemented
+-- for this school assignment (beginners course in databases) no extra security measures regarding login, or limited data-access will be implemented
 CREATE OR REPLACE VIEW view_all_rooms AS
 SELECT
     h.name AS hotel,
@@ -66,11 +68,8 @@ GROUP BY
 
 -- C. Parameterized queries to avoid sql-injection, to search for municipality, check-in and check-out date, and number of guests
 SET @municipality = 'Malmö';
-
 SET @start_date = '2026-12-10';
-
 SET @end_date = '2026-12-17';
-
 SET @max_occupants = 2;
 
 SELECT r.hotel, r.municipality, r.room_id, r.room, r.capacity, r.price
@@ -89,7 +88,7 @@ WHERE
 ORDER BY r.price;
 
 -- D Add filter to query (I) pool (II) Restaurant (III) max dist beach (IV) max dist city-center
--- TO BE DONE
+-- (Flow 2) TO BE DONE 
 use the same view -
     For filters (i.e. pool exist)
     add "set @paramter" in WHERE @parameter = true && pool = pool
@@ -97,7 +96,7 @@ same logic for other filters
 same logic for group by..
 
 -- 3) BOOKING:
--- A. Join bookings, customers, rooms and hotels
+-- A. View-preparation: join bookings, customers, rooms and hotels
 CREATE OR REPLACE VIEW view_customer_bookings AS
 SELECT
     b.booking_number AS Booking_number,
@@ -118,6 +117,7 @@ FROM
     INNER JOIN hotels AS h ON h.id = r.hotel_id;
 
 -- B. Show all bookings for one customer
+-- (flow 4)
 SET @id = 11;
 
 SELECT cb.Booking_number, cb.Hotel, cb.Room, cb.Check_in, cb.Check_out, cb.Persons, cb.Total
@@ -125,34 +125,46 @@ FROM view_customer_bookings AS cb
 WHERE
     Customer_id = @id;
 
--- B. Create booking
+-- C. Create booking
+-- (flow 3A)
 SET @customer_id = 11;
-
 SET @occupants = 2;
-
 SET @room_id = 54;
-
 SET @start_date = '2026-12-10';
-
 SET @end_date = '2026-12-17';
 
 INSERT INTO
     bookings (
-        customer_id,
-        number_of_occupants,
-        room_id,
-        start_date,
-        end_date
+    customer_id,
+    number_of_occupants,
+    room_id,
+    start_date,
+    end_date
     )
-VALUES (
-        @customer_id,
-        @occupants,
-        @room_id,
-        @start_date,
-        @end_date
+SELECT 
+    @customer_id, 
+    @occupants,
+    r.id,
+    @start_date,
+    @end_date
+FROM 
+    rooms AS r
+WHERE 
+    @room_id = r.id
+    AND  @occupants <= r.max_occupants      -- condition 1: group fits in room
+    AND NOT EXISTS (                        -- condition 2: no overlapping bookings for this room
+        SELECT 1
+        FROM 
+            bookings AS b
+        WHERE 
+            @room_id        = b.room_id
+            AND @end_date   > b.start_date
+            AND @start_date < b.end_date
     );
+    SELECT ROW_COUNT() AS booked;           -- only for testing, not needed in C# as ExecuteNonQueryAsync() does the same
 
--- C. Confirmation: booking number and total price of the new booking
+-- D. Confirmation: booking number and total price of the new booking
+-- (flow 3B)
 SELECT Booking_number, Total
 FROM view_customer_bookings
 WHERE
