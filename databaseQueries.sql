@@ -121,12 +121,16 @@ FROM
 
 -- B. Show all bookings for one specific customer
 -- (flow 4A)
-SET @id = 11;
+-- SET @id = 11;
+
+-- Better test case than 11 (customer nr 8 has more bookings)
+SET @id = 8;
 
 SELECT cb.Booking_number, cb.Hotel, cb.Room, cb.Check_in, cb.Check_out, cb.Persons, cb.Total
 FROM view_customer_bookings AS cb
 WHERE
-    Customer_id = @id;
+    Customer_id = @id
+ORDER BY cb.Check_in;
 
 -- C. Total sum of all bookings made by one specific customer
 -- (flow 4B)
