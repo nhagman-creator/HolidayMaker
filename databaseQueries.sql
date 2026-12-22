@@ -7,19 +7,21 @@ SELECT id, name, address, email, phone FROM customers ORDER BY id;
 -- workflow: set parameter value and insert (parameterized insertion) into query
 SET @search = '%karl%';
 
-SELECT 
-    id, 
-    name, 
-    address, 
-    email, 
-    phone 
-FROM 
-    customers 
-WHERE 
+SELECT id, name, address, email, phone
+FROM customers
+WHERE
     name LIKE @search
 ORDER BY name;
 
--- C. CREATE a new customer
+-- C. Search for a customer by id
+SET @id = 8;
+
+SELECT id, name, address, email, phone
+FROM customers
+WHERE
+    id = @id;
+
+-- D. CREATE a new customer
 -- workflow: Set parameter values and insert (parameterized insertion) into query
 -- (flow 1B)
 SET @name = 'Emma Lindqvist';
@@ -39,7 +41,7 @@ VALUES (
         @phone
     );
 
-    SELECT LAST_INSERT_ID() AS new_customer_id;
+SELECT LAST_INSERT_ID() AS new_customer_id;
 
 -- 2) ROOMS:
 -- A. View-preparation: join hotels, rooms and amenities
