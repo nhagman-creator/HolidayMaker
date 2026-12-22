@@ -189,17 +189,26 @@ WHERE
     Booking_number = LAST_INSERT_ID();
 
 -- 5 Change number of guests in a booking
-SET @booking_number = 26;
+SET @booking_number = 1;
 
-SET @new_occupants = 3;
+SET @new_occupants = 2;
 
-UPDATE bookings
+UPDATE bookings AS b
+INNER JOIN rooms AS r ON r.id = b.room_id
 SET
-    number_of_occupants = @new_occupants
+    b.number_of_occupants = @new_occupants
 WHERE
-    booking_number = @booking_number;
+    @booking_number = b.booking_number
+    AND @new_occupants <= r.max_occupants;
+-- constraint: number of occupants must fit in the booked room
 
--- 5 Cancel booking (removes the booking, the room becomes available again)
+SELECT ROW_COUNT() AS updated;
+-- for testing, C# ExecuteNonQueryAsync() does this
+
+-- 6 Cancel booking (removes the booking, the room becomes available again)
 SET @booking_number = 26;
 
 DELETE FROM bookings WHERE booking_number = @booking_number;
+
+SELECT ROW_COUNT() AS cancelled;
+--for testing, 1 = booking removed, 0 = booking does not exist
