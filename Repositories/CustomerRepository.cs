@@ -72,4 +72,28 @@ public class CustomerRepository(MySqlConnection connection)
 
         return checked((int)command.LastInsertedId);
     }
+
+    // D. SEARCH customers by name (several rows = a list with objects, empty list if no match)
+    public async Task<List<Customer>> SearchCustomersAsync(string search)
+    {
+        await using var command = new MySqlCommand(
+            "SELECT id, name, address, email, phone FROM customers WHERE name LIKE @search ORDER BY name;", connection);
+        command.Parameters.AddWithValue("@search", $"%{search}%");
+
+        await command.PrepareAsync();
+        await using var reader = await command.ExecuteReaderAsync();
+
+        var customers = new List<Customer>();
+
+        while (await reader.ReadAsync())
+        {
+            customers.Add(new Customer(
+                reader.GetInt32("id"),
+                reader.GetString("name"),
+                reader.GetString("address"),
+                reader.GetString("email"),
+                reader.GetString("phone")));
+        }
+        return customers;
+    }
 }
