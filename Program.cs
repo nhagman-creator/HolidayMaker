@@ -10,10 +10,11 @@ await connection.OpenAsync();
 // REPOSITORY (klass med databas-queries)
 var customerRepository = new CustomerRepository(connection);
 var roomRepository = new RoomRepository(connection);
+var bookingRepository = new BookingRepository(connection);
 
 // USES repositories to get the data
 
-// 1. READ: all customers
+// 1A. READ: all customers
 List<Customer> customers = await customerRepository.GetCustomersAsync();
 Console.WriteLine("Alla kunder:");
 foreach (Customer customer in customers)
@@ -21,7 +22,7 @@ foreach (Customer customer in customers)
     Console.WriteLine(customer);
 }
 
-// 2. CREATE: read input, validate, then insert
+// 1B. CREATE: read input, validate, then insert
 string name = ReadRequired("Namn: ");
 string address = ReadRequired("Adress: ");
 string email = ReadRequired("E-post: ");
@@ -35,12 +36,12 @@ if (newId is null)
 }
 else
 {
-    // 3. READ: the new customer
+    // 1C. READ: the new customer
     Customer? created = await customerRepository.GetCustomerAsync(newId.Value);
     Console.WriteLine(created is null ? "Kunden saknas." : $"Ny kund: {created}");
 }
 
-// 4. SEARCH: available rooms
+// 2. SEARCH: available rooms
 string municipality = ReadRequired("Ort: ");
 
 DateOnly startDate = ReadDate("Incheckning (ÅÅÅÅ-MM-DD): ", new DateOnly(2026, 12, 31));
@@ -76,6 +77,33 @@ else
     }
 }
 
+// 4 Show a customers bookings
+// 4A. CHOOSE: an existing customer by id
+Customer? selectedCustomer = null;
+while (selectedCustomer is null)
+{
+    int customerId = ReadInt("Ange kund-id: ", 1);
+    selectedCustomer = await customerRepository.GetCustomerAsync(customerId);
+    if (selectedCustomer is null)
+        Console.WriteLine("Ingen kund med det id:t.");
+}
+Console.WriteLine($"Vald kund: {selectedCustomer.name}");
+
+// 4B. READ: the selected customer's bookings
+List<Booking> bookings = await bookingRepository.GetCustomerBookingsAsync(selectedCustomer.id);
+
+if (bookings.Count == 0)
+{
+    Console.WriteLine("Kunden har inga bokningar.");
+}
+else
+{
+    Console.WriteLine($"{"Nr",-4} {"Boende",-38} {"Rum",-5} {"In",-10} {"Ut",-10} {"Pers",4} {"Totalt",10}");
+    foreach (Booking b in bookings)
+    {
+        Console.WriteLine($"{b.booking_number,-4} {b.hotel_name,-38} {b.room_number,-5} {b.start_date:yyyy-MM-dd} {b.end_date:yyyy-MM-dd} {b.occupants,4} {b.total_price,10:0}");
+    }
+}
 
 //----------------- HELPER METHODS ----------------------
 
