@@ -28,10 +28,14 @@ customers;
 
 CREATE TABLE customers (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
+    name VARCHAR(100) NOT NULL, -- needed, since a CHECK doesnt block NULL
     address VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL,
-    phone VARCHAR(20) NOT NULL
+    phone VARCHAR(20) NOT NULL,
+    CONSTRAINT uq_customers_email UNIQUE (email),
+    CONSTRAINT chk_customers_name CHECK (TRIM(name) != ''), -- trim to zero spaces before checking
+    CONSTRAINT chk_customers_email CHECK (TRIM(email) != ''), -- trim to zero spaces before checking
+    CONSTRAINT chk_customers_phone CHECK (TRIM(phone) != '') -- trim to zero spaces before checking
 );
 
 CREATE TABLE amenities (
