@@ -84,7 +84,7 @@ The database consists of six tables and two views.
 
 **view_customer_bookings** - All bookings joined with customer, room and hotel, including the calculated total price. Used to show a customer's bookings, and for the booking confirmation.
 
-The E/R diagram shows all tables, primary keys, foreign keys and relationships.
+The E/R diagram (`ER-diagram.pdf`) shows all tables, primary keys, foreign keys and relationships. The source of the diagram, together with a description of each relationship, is found in `ER-diagram.md`.
 
 ## Classes and how they work together
 
