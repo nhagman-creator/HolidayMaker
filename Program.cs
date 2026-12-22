@@ -14,7 +14,7 @@ var bookingRepository = new BookingRepository(connection);
 
 // USES repositories to get the data
 
-// 1A. READ: all customers
+// 1A. READ: Operator list all customers
 List<Customer> customers = await customerRepository.GetCustomersAsync();
 Console.WriteLine("Alla kunder:");
 foreach (Customer customer in customers)
@@ -22,7 +22,7 @@ foreach (Customer customer in customers)
     Console.WriteLine(customer);
 }
 
-// 1B. CREATE: read input, validate, then insert
+// 1B. CREATE: Operator creates a new customer (reads the input, validate, then insert)
 string name = ReadRequired("Namn: ");
 string address = ReadRequired("Adress: ");
 string email = ReadRequired("E-post: ");
@@ -36,12 +36,23 @@ if (newId is null)
 }
 else
 {
-    // 1C. READ: the new customer
+    // 1C. read the new customer
     Customer? created = await customerRepository.GetCustomerAsync(newId.Value);
     Console.WriteLine(created is null ? "Kunden saknas." : $"Ny kund: {created}");
 }
 
-// 2. SEARCH: available rooms
+// 1D. Operator chooses an existing customer by id
+Customer? selectedCustomer = null;
+while (selectedCustomer is null)
+{
+    int customerId = ReadInt("Ange kund-id: ", 1);
+    selectedCustomer = await customerRepository.GetCustomerAsync(customerId);
+    if (selectedCustomer is null)
+        Console.WriteLine("Ingen kund med det id:t.");
+}
+Console.WriteLine($"Vald kund: {selectedCustomer.name}");
+
+// 2. SEARCH: Operator search for available rooms
 string municipality = ReadRequired("Ort: ");
 
 DateOnly startDate = ReadDate("Incheckning (ÅÅÅÅ-MM-DD): ", new DateOnly(2026, 12, 31));
@@ -75,21 +86,26 @@ else
         string rating = room.rating?.ToString("0.0") ?? "–";
         Console.WriteLine($"{room.room_id,-4} {room.hotel_name,-38} {room.municipality,-8} {room.room_number,-5} {room.capacity,4} {room.price,10:0} {rating,7}");
     }
+
+    // 3. Operator picks a room from the search result by its id
+    ushort roomId = (ushort)ReadInt("Välj rum (Id): ", 1);
+    if (!rooms.Any(r => r.room_id == roomId))
+    {
+        Console.WriteLine("Rummet finns inte i sökresultatet.");
+    }
+    else
+    {
+        Booking? confirmation = await bookingRepository.CreateBookingAsync(
+            selectedCustomer.id, roomId, startDate, endDate, guests);
+
+        if (confirmation is null)
+            Console.WriteLine("Bokningen kunde inte genomföras: rummet är inte längre ledigt eller för litet.");
+        else
+            Console.WriteLine($"Bokning bekräftad! Bokningsnummer: {confirmation.booking_number}, totalpris: {confirmation.total_price:0} kr");
+    }
 }
 
-// 4 Show a customers bookings
-// 4A. CHOOSE: an existing customer by id
-Customer? selectedCustomer = null;
-while (selectedCustomer is null)
-{
-    int customerId = ReadInt("Ange kund-id: ", 1);
-    selectedCustomer = await customerRepository.GetCustomerAsync(customerId);
-    if (selectedCustomer is null)
-        Console.WriteLine("Ingen kund med det id:t.");
-}
-Console.WriteLine($"Vald kund: {selectedCustomer.name}");
-
-// 4B. READ: the selected customer's bookings
+// 4. SHOW bookings: Operator show all bokkings from a specific customer
 List<Booking> bookings = await bookingRepository.GetCustomerBookingsAsync(selectedCustomer.id);
 
 if (bookings.Count == 0)
