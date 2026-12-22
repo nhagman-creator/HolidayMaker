@@ -2,7 +2,7 @@ using MySqlConnector;
 
 namespace HolidayMaker.Repositories;
 
-public class CookingRepository(MySqlConnection connection)
+public class CustomerRepository(MySqlConnection connection)
 {
     // 1) CUSTOMERS:
 
@@ -27,7 +27,7 @@ public class CookingRepository(MySqlConnection connection)
         return customers;
     }
 
-    // B. READ and RETURN one Customer (one row = one object, or null when ID is missing)
+    // B. READ and RETURN one Customer - one row = one object, or null when ID is missing
     public async Task<Customer?> GetCustomerAsync(int id)
     {
         await using var command = new MySqlCommand(
@@ -50,8 +50,8 @@ public class CookingRepository(MySqlConnection connection)
 
     }
 
-    // C. CREATE a new customer, and RETURN the new customer ID
-    public async Task<int> CreateCustomerAsync(string name, string address, string email, string phone)
+    // C. CREATE a new customer, and RETURN the new customer ID, or null if the email already exists
+    public async Task<int?> CreateCustomerAsync(string name, string address, string email, string phone)
     {
         await using var command = new MySqlCommand(
             "INSERT INTO customers (name, address, email, phone) VALUES (@name, @address, @email, @phone);", connection);
@@ -60,7 +60,16 @@ public class CookingRepository(MySqlConnection connection)
         command.Parameters.AddWithValue("@email", email);
         command.Parameters.AddWithValue("@phone", phone);
         await command.PrepareAsync();
-        await command.ExecuteNonQueryAsync();
+
+        try
+        {
+            await command.ExecuteNonQueryAsync();
+        }
+        catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+        {
+            return null;    // email already exists
+        }
+
         return checked((int)command.LastInsertedId);
     }
 }
