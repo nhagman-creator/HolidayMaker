@@ -69,6 +69,8 @@ SELECT
         a.amenity
         ORDER BY a.amenity SEPARATOR ', '
     ) AS amenities,
+    COALESCE(MAX(a.amenity = 'Pool'), 0) AS has_pool,
+    COALESCE(MAX(a.amenity = 'Restaurant'), 0) AS has_restaurant,
     h.dist_to_beach_m AS beach_m,
     h.dist_to_city_center_m AS city_center_m,
     h.rating AS rating
@@ -105,7 +107,49 @@ WHERE
 ORDER BY r.price;
 
 -- D Add filter to query (I) pool (II) Restaurant (III) max dist beach (IV) max dist city-center
--- (Flow 2) TO BE DONE
+-- (Flow 2)
+SET @need_pool = 0;
+-- 1 = must have a pool, 0 = not necessary
+
+SET @need_restaurant = 1;
+-- 1 = must have a restaurant, 0 = not necessary
+
+SET @max_beach_m = NULL;
+-- NULL = don't care
+
+SET @max_center_m = 1000;
+-- NULL = don't care
+
+SELECT r.hotel, r.municipality, r.room, r.capacity, r.price, r.rating
+FROM view_all_rooms AS r
+WHERE
+    r.municipality = @municipality
+    AND r.capacity >= @guests
+    AND NOT EXISTS (
+        SELECT 1
+        FROM bookings AS b
+        WHERE
+            b.room_id = r.room_id
+            AND b.start_date < @end_date
+            AND b.end_date > @start_date
+    )
+    AND (
+        @need_pool = 0
+        OR r.has_pool = 1
+    )
+    AND (
+        @need_restaurant = 0
+        OR r.has_restaurant = 1
+    )
+    AND (
+        @max_beach_m IS NULL
+        OR r.beach_m <= @max_beach_m
+    )
+    AND (
+        @max_center_m IS NULL
+        OR r.city_center_m <= @max_center_m
+    )
+
 use the same view -
     For filters (i.e. pool exist)
     add "set @paramter" in WHERE @parameter = true && pool = pool
