@@ -9,7 +9,7 @@ await connection.OpenAsync();
 
 // REPOSITORY (klass med databas-queries)
 var customerRepository = new CustomerRepository(connection);
-
+var roomRepository = new RoomRepository(connection);
 
 // USES repositories to get the data
 
@@ -40,6 +40,45 @@ else
     Console.WriteLine(created is null ? "Kunden saknas." : $"Ny kund: {created}");
 }
 
+// 4. SEARCH: available rooms
+string municipality = ReadRequired("Ort: ");
+
+DateOnly startDate = ReadDate("Incheckning (ÅÅÅÅ-MM-DD): ", new DateOnly(2026, 12, 31));
+DateOnly endDate = ReadDate("Utcheckning (ÅÅÅÅ-MM-DD): ", new DateOnly(2027, 1, 1));
+while (endDate <= startDate)
+{
+    Console.WriteLine("Utcheckning måste vara efter incheckning.");
+    endDate = ReadDate("Utcheckning (ÅÅÅÅ-MM-DD): ", new DateOnly(2027, 1, 1));
+}
+
+int guests = ReadInt("Antal personer: ", 1);
+bool needPool = ReadYesNo("Måste ha pool? (j/n): ");
+bool needRestaurant = ReadYesNo("Måste ha restaurang? (j/n): ");
+int? maxBeachM = ReadOptionalInt("Max avstånd till strand i meter (tomt = spelar ingen roll): ");
+int? maxCenterM = ReadOptionalInt("Max avstånd till centrum i meter (tomt = spelar ingen roll): ");
+bool sortByRating = ReadYesNo("Sortera efter omdöme? (j = omdöme, n = pris): ");
+
+List<Room> rooms = await roomRepository.SearchAvailableRoomsAsync(
+    municipality, startDate, endDate, guests,
+    needPool, needRestaurant, maxBeachM, maxCenterM, sortByRating);
+
+if (rooms.Count == 0)
+{
+    Console.WriteLine("Inga lediga rum matchar sökningen.");
+}
+else
+{
+    Console.WriteLine($"{"Id",-4} {"Boende",-38} {"Ort",-8} {"Rum",-5} {"Pers",4} {"Pris/natt",10} {"Omdöme",7}");
+    foreach (Room room in rooms)
+    {
+        string rating = room.rating?.ToString("0.0") ?? "–";
+        Console.WriteLine($"{room.room_id,-4} {room.hotel_name,-38} {room.municipality,-8} {room.room_number,-5} {room.capacity,4} {room.price,10:0} {rating,7}");
+    }
+}
+
+
+//----------------- HELPER METHODS ----------------------
+
 // Asks again until the user types something that is not empty or only spaces
 static string ReadRequired(string prompt)
 {
@@ -50,5 +89,58 @@ static string ReadRequired(string prompt)
         if (!string.IsNullOrWhiteSpace(input))
             return input.Trim();
         Console.WriteLine("Fältet får inte vara tomt.");
+    }
+}
+
+// Asks again until the input is a valid date between 2026-12-01 and maxDate
+static DateOnly ReadDate(string prompt, DateOnly maxDate)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        if (DateOnly.TryParse(Console.ReadLine(), out DateOnly date)
+            && date >= new DateOnly(2026, 12, 1) && date <= maxDate)
+            return date;
+        Console.WriteLine($"Ange ett datum mellan 2026-12-01 och {maxDate:yyyy-MM-dd}.");
+    }
+}
+
+// Asks again until the input is a whole number >= min
+static int ReadInt(string prompt, int min)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        if (int.TryParse(Console.ReadLine(), out int value) && value >= min)
+            return value;
+        Console.WriteLine($"Ange ett heltal, minst {min}.");
+    }
+}
+
+// Empty input = null (filter not used), otherwise a whole number >= 0
+static int? ReadOptionalInt(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+            return null;
+        if (int.TryParse(input, out int value) && value >= 0)
+            return value;
+        Console.WriteLine("Ange ett heltal, eller lämna tomt.");
+    }
+}
+
+// j = true, n = false, asks again for anything else
+static bool ReadYesNo(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine()?.Trim().ToLower();
+        if (input == "j") return true;
+        if (input == "n") return false;
+        Console.WriteLine("Svara j eller n.");
     }
 }
