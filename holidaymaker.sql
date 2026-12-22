@@ -4,6 +4,7 @@
 -- (I)      Checks if an existing database exists, if not a new HolidayMaker database will be created, overwrites old tables with new empty ones
 -- (II)     Inserts mock-data according to the instructions found at:
 --          https://mai26ma-ha.lms.nodehill.se/article/holiday-maker-individuell-projektuppgift-mai26
+-- (III)    Creates the views used by the application (view_all_rooms, view_customer_bookings)
 
 -- The mock-data consists of:
 -- 1) 10 Hotels at 2 locations (Malmö/Sweden and Lund/Sweden)
@@ -259,3 +260,60 @@ VALUES (1, 2),
        (10, 2);
 
 COMMIT;
+
+-- PART III - Create the views used by the application (C#) and by the queries in databaseQueries.sql
+
+-- View 1: all rooms with hotel, amenities, distances and rating (used by the search for available rooms)
+-- Should be limited for larger databases or if data need to be restricted,
+-- i.e. apart from login credentials, a view could be created for each user group with restricted access as an extra security measure.
+-- For this school assignment (beginners course in databases) no extra security measures regarding login, or limited data-access will be implemented
+CREATE OR REPLACE VIEW view_all_rooms AS
+SELECT
+    h.name AS hotel,
+    h.street AS street,
+    h.postal AS postal_code,
+    h.municipality AS municipality,
+    r.id AS room_id,
+    r.room_number AS room,
+    r.max_occupants AS capacity,
+    r.price AS price,
+    GROUP_CONCAT(
+        a.amenity
+        ORDER BY a.amenity SEPARATOR ', '
+    ) AS amenities,
+    COALESCE(MAX(a.amenity = 'Pool'), 0) AS has_pool, -- MAX = gives 1 if any of amenities is a pool, COALESCE = turns NULL into 0
+    COALESCE(
+        MAX(a.amenity = 'Restaurant'),
+        0
+    ) AS has_restaurant,
+    h.dist_to_beach_m AS beach_m,
+    h.dist_to_city_center_m AS city_center_m,
+    h.rating AS rating
+FROM
+    rooms AS r
+    INNER JOIN hotels AS h ON h.id = r.hotel_id
+    LEFT JOIN hotels_x_amenities AS ha ON ha.hotel_id = h.id
+    LEFT JOIN amenities AS a ON a.id = ha.amenity_id
+GROUP BY
+    r.id;
+
+-- View 2: bookings joined with customers, rooms and hotels, total price = nights * price per night
+-- (used by "show customer bookings" and the booking confirmation)
+CREATE OR REPLACE VIEW view_customer_bookings AS
+SELECT
+    b.booking_number AS Booking_number,
+    c.id AS Customer_id,
+    c.name AS Customer,
+    h.name AS Hotel,
+    r.id AS Room_id,
+    r.room_number AS Room,
+    b.start_date AS Check_in,
+    b.end_date AS Check_out,
+    b.number_of_occupants AS Persons,
+    r.price AS Price_per_night,
+    DATEDIFF(b.end_date, b.start_date) * r.price AS Total
+FROM
+    bookings AS b
+    INNER JOIN customers AS c ON c.id = customer_id
+    INNER JOIN rooms AS r ON r.id = b.room_id
+    INNER JOIN hotels AS h ON h.id = r.hotel_id;

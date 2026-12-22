@@ -15,6 +15,7 @@ var bookingRepository = new BookingRepository(connection);
 // The customer the operator is currently working with (shared by all menu choices)
 Customer? selectedCustomer = null;
 
+// Implemented menu-loop, similar to an existing one in another project: https://github.com/MAIMA26-Kunskapskontroll-3-grupp2/BlackJack
 //----------------- MENU LOOP ----------------------
 while (true)
 {
