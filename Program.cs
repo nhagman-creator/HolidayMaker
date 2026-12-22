@@ -134,6 +134,20 @@ else
     {
         Console.WriteLine("Ändringen kunde inte genomföras: bokningen finns inte för kunden, eller rummet är för litet.");
     }
+
+    // 6. Cancel a booking
+    ulong cancelNumber = (ulong)ReadInt("Ange bokningsnummer att avboka: ", 1);
+
+    bool cancelled = await bookingRepository.CancelBookingAsync(cancelNumber, selectedCustomer.id);
+
+    if (cancelled)
+    {
+        Console.WriteLine("Bokningen är avbokad.");
+    }
+    else
+    {
+        Console.WriteLine("Avbokningen kunde inte genomföras: bokningen finns inte för kunden.");
+    }
 }
 
 //----------------- HELPER METHODS ----------------------

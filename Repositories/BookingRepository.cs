@@ -116,5 +116,22 @@ public class BookingRepository(MySqlConnection connection)
         return rows == 1;
     }
 
-    // D. DELETE booking (Cancel booking)
+    // D. DELETE a booking (cancel), the room becomes available again for that period
+    //    RETURN true if deleted, false if no booking with that number exists for this customer
+    public async Task<bool> CancelBookingAsync(ulong bookingNumber, int customerId)
+    {
+        await using var command = new MySqlCommand(
+            """
+        DELETE FROM bookings
+        WHERE booking_number = @booking_number
+          AND customer_id = @customer_id;
+        """, connection);
+        command.Parameters.AddWithValue("@booking_number", bookingNumber);
+        command.Parameters.AddWithValue("@customer_id", customerId);
+
+        await command.PrepareAsync();
+        int rows = await command.ExecuteNonQueryAsync();
+
+        return rows == 1;
+    }
 }
