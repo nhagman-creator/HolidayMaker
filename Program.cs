@@ -119,6 +119,21 @@ else
     {
         Console.WriteLine($"{b.booking_number,-4} {b.hotel_name,-38} {b.room_number,-5} {b.start_date:yyyy-MM-dd} {b.end_date:yyyy-MM-dd} {b.occupants,4} {b.total_price,10:0}");
     }
+
+    // 5. Change number of guests in a booking
+    ulong bookingNumber = (ulong)ReadInt("Ange bokningsnummer: ", 1);
+    int newOccupants = ReadInt("Nytt antal personer: ", 1);
+
+    bool updated = await bookingRepository.UpdateOccupantsAsync(bookingNumber, selectedCustomer.id, newOccupants);
+
+    if (updated)
+    {
+        Console.WriteLine("Antal personer har ändrats.");
+    }
+    else
+    {
+        Console.WriteLine("Ändringen kunde inte genomföras: bokningen finns inte för kunden, eller rummet är för litet.");
+    }
 }
 
 //----------------- HELPER METHODS ----------------------

@@ -93,7 +93,28 @@ public class BookingRepository(MySqlConnection connection)
         return bookings;
     }
 
-    // C. UPDATE number of occupants in a booking
+    // C. UPDATE number of occupants in a booking, only if the new number fits in the booked room
+    //    RETURN true if updated, false if rejected (booking not found for this customer, or too many people)
+    public async Task<bool> UpdateOccupantsAsync(ulong bookingNumber, int customerId, int newOccupants)
+    {
+        await using var command = new MySqlCommand(
+            """
+        UPDATE bookings AS b
+        INNER JOIN rooms AS r ON r.id = b.room_id
+        SET b.number_of_occupants = @new_occupants
+        WHERE b.booking_number = @booking_number
+          AND b.customer_id = @customer_id
+          AND @new_occupants <= r.max_occupants;
+        """, connection);
+        command.Parameters.AddWithValue("@new_occupants", newOccupants);
+        command.Parameters.AddWithValue("@booking_number", bookingNumber);
+        command.Parameters.AddWithValue("@customer_id", customerId);
+
+        await command.PrepareAsync();
+        int rows = await command.ExecuteNonQueryAsync();
+
+        return rows == 1;
+    }
 
     // D. DELETE booking (Cancel booking)
 }
