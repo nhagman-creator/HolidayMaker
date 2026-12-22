@@ -1,7 +1,5 @@
 ﻿using MySqlConnector;
-
-// CONNECTION TO THE DATABASE
-// Server=123.0.4.5;Port=3306;Database=shoppy;User ID=root;Password=rootroot;UseAffectedRows=false;
+using HolidayMaker.Repositories;
 
 // Sensitive information that should not be here - could be easily set with UserSecrets (as for another more recent school assignment "SimpleAuctions"), but not handled in this current school assignment, as according to the instructions
 string connectionString = "Server=localhost;Database=HolidayMaker;User ID=root;Password=kurslosenord;UseAffectedRows=false;";
@@ -10,29 +8,47 @@ await using var connection = new MySqlConnection(connectionString);
 await connection.OpenAsync();
 
 // REPOSITORY (klass med databas-queries)
-var repository = new BookingRepository(connection);
+var customerRepository = new CustomerRepository(connection);
 
 
 // USES repositories to get the data
 
-// 1. READ: get all customers as a list.
-List<Customer> customers = await repository.GetCustomersAsync();
+// 1. READ: all customers
+List<Customer> customers = await customerRepository.GetCustomersAsync();
 Console.WriteLine("Alla kunder:");
 foreach (Customer customer in customers)
 {
     Console.WriteLine(customer);
 }
 
-// 2. CREATE: a customer and read the new id in the database.
-int newId = await repository.CreateCustomerAsync("Laban Lindqvist", "Östergatan 8, 211 34 Malmö, Sweden", "laban.lindqvist@example.se", "+46 70-174 06 17");
-Console.WriteLine($"Ny kund med id: {newId}");
+// 2. CREATE: read input, validate, then insert
+string name = ReadRequired("Namn: ");
+string address = ReadRequired("Adress: ");
+string email = ReadRequired("E-post: ");
+string phone = ReadRequired("Telefon: ");
 
-// Check inputs when implemented in a menu: Null is not allowed
-if (string.IsNullOrWhiteSpace(name)) { Console.WriteLine("Name is required."); /* ask again */ }
-if (string.IsNullOrWhiteSpace(address)) { Console.WriteLine("Name is required."); /* ask again */ }
-if (string.IsNullOrWhiteSpace(email)) { Console.WriteLine("Name is required."); /* ask again */ }
-if (string.IsNullOrWhiteSpace(phone)) { Console.WriteLine("Name is required."); /* ask again */ }
+int? newId = await customerRepository.CreateCustomerAsync(name, address, email, phone);
 
-// 3. READ: and store the new customer as an object.
-Customer? created = await repository.GetCustomerAsync(newId);
-Console.WriteLine(created is null ? "Kunden saknas." : created.ToString());
+if (newId is null)
+{
+    Console.WriteLine("E-postadressen är redan registrerad.");
+}
+else
+{
+    // 3. READ: the new customer
+    Customer? created = await customerRepository.GetCustomerAsync(newId.Value);
+    Console.WriteLine(created is null ? "Kunden saknas." : $"Ny kund: {created}");
+}
+
+// Asks again until the user types something that is not empty or only spaces
+static string ReadRequired(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string? input = Console.ReadLine();
+        if (!string.IsNullOrWhiteSpace(input))
+            return input.Trim();
+        Console.WriteLine("Fältet får inte vara tomt.");
+    }
+}
